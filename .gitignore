@@ -1,0 +1,76 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Environment & Secrets
+.env
+.env.local
+infra/.env
+*.pem
+*.key
+firebase-service-account*.json
+google-services.json
+GoogleService-Info.plist
+
+# Java / Spring Boot / Maven / Gradle
+backend-springboot/target/
+backend-springboot/.gradle/
+backend-springboot/build/
+*.jar
+*.war
+*.class
+hs_err_pid*
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Python / FastAPI / ML
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node / React
+node_modules/
+web-dashboard-react/dist/
+web-dashboard-react/build/
+.vite/
+npm-debug.log*
+yarn-error.log*
+
+# Flutter / Dart
+mobile-flutter/.dart_tool/
+mobile-flutter/.packages
+mobile-flutter/build/
+mobile-flutter/.flutter-plugins
+mobile-flutter/.flutter-plugins-dependencies
+mobile-flutter/ios/Pods/
+mobile-flutter/android/.gradle/
+
+# Heavy ML Artifacts & Datasets (keep tracked metadata JSONs separately)
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.h5
+*.ckpt
+*.safetensors
+*.pkl
+*.zip
+*.tar.gz
+datasets/
+ml-kaggle-notebooks/data/
+ml-kaggle-notebooks/outputs/
+
+# Docker runtime volumes
+infra/data/
+infra/volumes/
+*.log

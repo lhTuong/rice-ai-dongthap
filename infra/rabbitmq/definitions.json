@@ -1,0 +1,101 @@
+{
+  "users": [
+    {
+      "name": "rice_admin",
+      "password_hash": "ZHSZsGU9qWrc4452c3Engwks2rgHoRBm/Mf0mL97ofzjpGch",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [
+        "administrator"
+      ]
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "rice_admin",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "rice.diagnosis.exchange",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "rice.diagnosis.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "rice.diagnosis.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "rice.diagnosis.request.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "rice.diagnosis.dlx",
+        "x-dead-letter-routing-key": "diagnosis.dlq"
+      }
+    },
+    {
+      "name": "rice.diagnosis.result.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "rice.diagnosis.dlx",
+        "x-dead-letter-routing-key": "diagnosis.dlq"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "rice.diagnosis.dlx",
+      "vhost": "/",
+      "destination": "rice.diagnosis.dlq",
+      "destination_type": "queue",
+      "routing_key": "diagnosis.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "rice.diagnosis.exchange",
+      "vhost": "/",
+      "destination": "rice.diagnosis.request.q",
+      "destination_type": "queue",
+      "routing_key": "diagnosis.request",
+      "arguments": {}
+    },
+    {
+      "source": "rice.diagnosis.exchange",
+      "vhost": "/",
+      "destination": "rice.diagnosis.result.q",
+      "destination_type": "queue",
+      "routing_key": "diagnosis.result",
+      "arguments": {}
+    }
+  ]
+}
