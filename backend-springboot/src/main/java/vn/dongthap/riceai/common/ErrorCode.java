@@ -17,6 +17,10 @@ public enum ErrorCode {
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy dữ liệu yêu cầu"),
     DUPLICATE_RESOURCE(HttpStatus.CONFLICT, "Dữ liệu đã tồn tại trong hệ thống"),
     ACTIVE_CROP_EXISTS(HttpStatus.CONFLICT, "Thửa ruộng đang có mùa vụ hoạt động, vui lòng thu hoạch trước khi tạo vụ mới"),
+    FILE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "Kích thước ảnh vượt quá giới hạn 10 MB"),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Chỉ hỗ trợ định dạng ảnh JPEG, PNG hoặc WebP"),
+    STORAGE_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể lưu trữ hoặc truy xuất tệp trên MinIO"),
+    EXTERNAL_SERVICE_ERROR(HttpStatus.BAD_GATEWAY, "Lỗi kết nối dịch vụ bên ngoài"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Đã xảy ra lỗi hệ thống");
 
     private final HttpStatus status;

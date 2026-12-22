@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -51,4 +52,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("coopId") Long cooperativeId,
             @Param("search") String search,
             Pageable pageable);
+
+    @Query("""
+            SELECT DISTINCT u FROM User u
+            JOIN Field f ON f.farmerId = u.id
+            WHERE f.cooperativeId = :coopId
+              AND u.role = 'FARMER'
+              AND u.isActive = true
+            """)
+    List<User> findActiveFarmersByCooperativeId(@Param("coopId") Long cooperativeId);
 }

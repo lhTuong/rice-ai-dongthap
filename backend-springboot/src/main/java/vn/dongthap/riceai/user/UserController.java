@@ -55,4 +55,11 @@ public class UserController {
         return ApiResponse.ok("Cập nhật trạng thái tài khoản thành công",
                 userService.updateStatus(id, request.isActive()));
     }
+
+    @PutMapping("/me/fcm-token")
+    @Operation(summary = "Đăng ký / cập nhật FCM device token để nhận Push Notification")
+    public ApiResponse<Void> updateFcmToken(@Valid @RequestBody UpdateFcmTokenRequest request) {
+        userService.updateFcmToken(SecurityUtils.currentUser().getId(), request.fcmToken());
+        return ApiResponse.ok("Cập nhật FCM token thành công", null);
+    }
 }

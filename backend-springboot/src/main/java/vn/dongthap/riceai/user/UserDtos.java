@@ -27,6 +27,12 @@ public final class UserDtos {
             @NotNull Boolean isActive
     ) {}
 
+    public record UpdateFcmTokenRequest(
+            @NotBlank(message = "FCM token không được để trống")
+            @Size(max = 255)
+            String fcmToken
+    ) {}
+
     @Builder
     public record UserResponse(
             Long id,

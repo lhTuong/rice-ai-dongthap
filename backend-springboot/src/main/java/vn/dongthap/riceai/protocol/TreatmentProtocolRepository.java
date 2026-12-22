@@ -5,10 +5,17 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface TreatmentProtocolRepository extends JpaRepository<TreatmentProtocol, Long> {
 
     boolean existsByDiseaseClassIdAndSeverityLevel(Byte diseaseClassId, SeverityLevel severityLevel);
+
+    Optional<TreatmentProtocol> findFirstByDiseaseClassIdAndSeverityLevelAndIsActiveTrue(
+            Byte diseaseClassId, SeverityLevel severityLevel);
+
+    Optional<TreatmentProtocol> findFirstByDiseaseClassIdAndIsActiveTrueOrderByVersionDescIdAsc(
+            Byte diseaseClassId);
 
     @Query("""
             SELECT p FROM TreatmentProtocol p

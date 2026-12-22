@@ -9,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -53,6 +54,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(ErrorCode.DUPLICATE_RESOURCE.getStatus())
                 .body(ApiResponse.error(ErrorCode.DUPLICATE_RESOURCE.name(),
                         "Dữ liệu bị trùng hoặc vi phạm ràng buộc toàn vẹn"));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMaxUpload(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(ErrorCode.FILE_TOO_LARGE.getStatus())
+                .body(ApiResponse.error(ErrorCode.FILE_TOO_LARGE.name(),
+                        ErrorCode.FILE_TOO_LARGE.getDefaultMessage()));
     }
 
     @ExceptionHandler(Exception.class)

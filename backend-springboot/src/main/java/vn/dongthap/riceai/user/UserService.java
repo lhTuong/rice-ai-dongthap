@@ -90,4 +90,12 @@ public class UserService {
         }
         return UserResponse.from(saved);
     }
+
+    @Transactional
+    public void updateFcmToken(Long userId, String fcmToken) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy người dùng"));
+        user.setFcmToken(fcmToken.trim());
+        userRepository.save(user);
+    }
 }
