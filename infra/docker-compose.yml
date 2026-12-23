@@ -101,6 +101,73 @@ services:
       timeout: 5s
       retries: 5
 
+  ai-service:
+    build:
+      context: ../ai-service-fastapi
+      dockerfile: Dockerfile
+    container_name: rice-ai-service
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      APP_PORT: 8000
+      ENGINE_MODE: ${ENGINE_MODE:-stub}
+      DISABLE_WORKER: "false"
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-rice_admin}:${RABBITMQ_PASS:-rice_rabbit_2026}@rabbitmq:5672/
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-rice_minio}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rice_minio_2026}
+      MINIO_SECURE: "false"
+      MINIO_IMAGES_BUCKET: rice-images
+      MINIO_GRADCAM_BUCKET: rice-gradcam
+      STUB_MIN_DELAY_MS: 300
+      STUB_MAX_DELAY_MS: 650
+    ports:
+      - "${AI_SERVICE_PORT:-8000}:8000"
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: ../backend-springboot
+      dockerfile: Dockerfile
+    container_name: rice-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-rice_ai_dongthap}
+      DB_USER: ${MYSQL_USER:-rice_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-rice_admin}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:-rice_rabbit_2026}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-rice_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-rice_minio_2026}
+      AI_SERVICE_URL: http://ai-service:8000
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
 volumes:
   mysql_data:
   rabbitmq_data:

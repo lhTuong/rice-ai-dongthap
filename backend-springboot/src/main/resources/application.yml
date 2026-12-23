@@ -85,6 +85,8 @@ app:
     credentials-path: ${FCM_CREDENTIALS_PATH:}
   rabbitmq:
     simulate-enabled: ${RABBITMQ_SIMULATE_ENABLED:true}
+  ai-service:
+    url: ${AI_SERVICE_URL:http://localhost:8000}
 
 management:
   endpoints:

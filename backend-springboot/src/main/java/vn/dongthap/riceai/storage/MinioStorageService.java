@@ -14,6 +14,7 @@ import vn.dongthap.riceai.common.BusinessException;
 import vn.dongthap.riceai.common.ErrorCode;
 
 import java.io.InputStream;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -67,17 +68,32 @@ public class MinioStorageService {
         String normalizedType = "image/jpg".equals(contentType) ? "image/jpeg" : contentType;
 
         try (InputStream is = file.getInputStream()) {
+            String safeOriginalName = sanitizeMetadataFilename(file.getOriginalFilename());
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(properties.getImagesBucket())
                     .object(objectKey)
                     .stream(is, file.getSize(), -1)
                     .contentType(normalizedType)
+                    .userMetadata(Map.of("original-filename", safeOriginalName))
                     .build());
             return objectKey;
         } catch (Exception ex) {
             log.error("MinIO upload failed for key={}", objectKey, ex);
             throw new BusinessException(ErrorCode.STORAGE_ERROR, "Lỗi tải ảnh lên MinIO");
         }
+    }
+
+    private String sanitizeMetadataFilename(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            return "leaf.jpg";
+        }
+        String normalized = Normalizer.normalize(raw, Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .replaceAll("[^a-zA-Z0-9._-]", "_");
+        if (normalized.length() > 120) {
+            normalized = normalized.substring(normalized.length() - 120);
+        }
+        return normalized.isEmpty() ? "leaf.jpg" : normalized;
     }
 
     public String getPresignedUrl(String bucket, String objectKey) {
